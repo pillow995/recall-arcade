@@ -39,6 +39,7 @@
       if(!integer(v.xp)||!integer(v.attempts)||!mapOf(v.cards,x=>obj(x)&&integer(x.times)&&integer(x.correctRun))
         ||!mapOf(v.errors,x=>obj(x)&&integer(x.misses)&&integer(x.clean)&&last(x.last))
         ||!mapOf(v.best,x=>integer(x,0,3))
+        ||(v.workbook!==undefined && !mapOf(v.workbook,x=>obj(x)&&typeof x.text==="string"&&Array.isArray(x.checks)&&x.checks.every(n=>integer(n,0,100))))
         ||!Array.isArray(v.exams)||v.exams.length>20||!v.exams.every(x=>obj(x)&&integer(x.correct,0,20)&&integer(x.percent,0,100)&&integer(x.at)))
         fail("商务英语存档格式不兼容。");
     }else fail();
@@ -107,7 +108,7 @@
       const s=games[k];
       return k==="economics"
         ? "经济思想：已练 "+s.seen.length+" 题，错题 "+s.missed.length+" 道"+(s.active?"，含进行中的关卡":"")
-        : "商务英语：经验 "+s.xp+"，已答 "+s.attempts+" 次，错题 "+Object.keys(s.errors).length+" 道，已交卷 "+s.exams.length+" 次";
+        : "商务英语：经验 "+s.xp+"，已答 "+s.attempts+" 次，错题 "+Object.keys(s.errors).length+" 道，已交卷 "+s.exams.length+" 次"+(s.workbook?"，合订本草稿 "+Object.keys(s.workbook).length+" 项":"");
     }).join("；");
   }
   const api={KEYS,ROLLBACK,capture,serialize,parse,apply,undo,getRollback,summary};

@@ -41,3 +41,9 @@ test('active economics round and English exam history transfer intact',()=>{
  const a=new Store(save(game,exam)),b=new Store(); api.apply(b,api.parse(api.serialize(a)));
  assert.deepEqual(JSON.parse(b.getItem(KEYS.economics)),game);assert.deepEqual(JSON.parse(b.getItem(KEYS.english)),exam);
 });
+test('old english save imports; new workbook drafts preserved in both directions',()=>{
+ const a=new Store(save(econ,{...english,workbook:{'1-0':{text:'My draft',checks:[0,2]}}})),b=new Store(save());
+ api.apply(b,api.parse(api.serialize(a)));assert.deepEqual(JSON.parse(b.getItem(KEYS.english)).workbook,{'1-0':{text:'My draft',checks:[0,2]}});
+ assert(api.summary(api.capture(b)).includes('合订本草稿 1 项'));
+ api.undo(b);assert.equal(JSON.parse(b.getItem(KEYS.english)).workbook,undefined);
+});
