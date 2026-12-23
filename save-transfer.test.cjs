@@ -47,3 +47,14 @@ test('old english save imports; new workbook drafts preserved in both directions
  assert(api.summary(api.capture(b)).includes('合订本草稿 1 项'));
  api.undo(b);assert.equal(JSON.parse(b.getItem(KEYS.english)).workbook,undefined);
 });
+
+test('new outline practice draft, previous answers, and mode resume travel intact',()=>{
+ const game={...econ,seen:['q1','fill:1.1'],missed:['write:1.2'],active:{
+ mode:'outline',level:null,at:0,ids:['write:1.2'],orders:[[0,1,2,3]],answers:[],
+ format:'write',studyChapter:1,studyStars:0,draft:['我的默写草稿'],revealed:false}};
+ const a=new Store(save(game,english)),b=new Store(save());api.apply(b,api.parse(api.serialize(a)));
+ assert.deepEqual(JSON.parse(b.getItem(KEYS.economics)),game);
+ assert.equal(b.getItem(KEYS.english),JSON.stringify(english));
+ a.setItem(KEYS.economics,JSON.stringify({...game,active:{...game.active,draft:[12]}}));
+ assert.throws(()=>api.serialize(a));
+});

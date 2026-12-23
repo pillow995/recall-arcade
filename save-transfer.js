@@ -21,9 +21,13 @@
     });
   }
   function validRun(r) {
-    if(!obj(r) || !["level","review","final","priority","priority-review"].includes(r.mode))return false;
-    return idArray(r.ids) && r.ids.length>0 && r.ids.length<=24 && new Set(r.ids).size===r.ids.length
+    if(!obj(r) || !["level","review","final","priority","priority-review","outline"].includes(r.mode))return false;
+    return idArray(r.ids) && r.ids.length>0 && r.ids.length<=(r.mode==="outline"?180:24) && new Set(r.ids).size===r.ids.length
       && integer(r.at,0,r.ids.length-1) && (r.level===null || integer(r.level,0,5))
+      && (r.mode!=="outline" || (r.level===null && integer(r.studyChapter,0,9)
+        && integer(r.studyStars,0,4) && ["fill","choice","write","mistakes"].includes(r.format)
+        && Array.isArray(r.draft) && r.draft.every(x=>typeof x==="string") && typeof r.revealed==="boolean"
+        && r.ids.every(x=>/^(fill|choice|write):/.test(x) && (r.format==="mistakes" || x.startsWith(r.format+":")))))
       && (r.chapter===undefined || r.chapter===null || integer(r.chapter,12,14))
       && Array.isArray(r.orders) && r.orders.length===r.ids.length
       && r.orders.every(o=>Array.isArray(o) && o.length===4 && new Set(o).size===4 && o.every(n=>integer(n,0,3)))
